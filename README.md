@@ -202,13 +202,13 @@ Every Claude Code session started this way runs its own copy of the server, and 
 model (about 1 GB). With a dozen sessions open that is more memory than a laptop has. Run one server instead:
 
 ```bash
-session-rag schedule install --serve          # launchd / systemd unit, kept alive, http://127.0.0.1:47817/mcp
+session-rag schedule install --serve          # launchd / systemd unit, kept alive, http://127.0.0.1:48731/mcp
 ```
 
 and register it as an HTTP server:
 
 ```json
-{ "mcpServers": { "history": { "type": "http", "url": "http://127.0.0.1:47817/mcp" } } }
+{ "mcpServers": { "history": { "type": "http", "url": "http://127.0.0.1:48731/mcp" } } }
 ```
 
 The project of a call is the working folder the session reports as its MCP root (Claude Code does), the `project`

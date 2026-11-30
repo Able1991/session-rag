@@ -146,7 +146,7 @@ def main(argv: list[str] | None = None) -> None:
     s.add_argument("-p", "--project", help="default project (stdio: from CLAUDE_PROJECT_DIR / cwd; http: per session)")
     s.add_argument("--http", action="store_true", help="streamable HTTP on --host:--port/mcp instead of stdio")
     s.add_argument("--host", default="127.0.0.1")
-    s.add_argument("--port", type=int, default=47817)
+    s.add_argument("--port", type=int, default=48731)
     s.set_defaults(func=_cmd_serve)
 
     s = sub.add_parser("projects", help="show discovered projects")
@@ -184,7 +184,7 @@ def main(argv: list[str] | None = None) -> None:
     s.add_argument("action", choices=["install", "uninstall"])
     s.add_argument("--minutes", type=int, default=30, help="indexing interval")
     s.add_argument("--serve", action="store_true", help="the shared HTTP MCP server instead of the indexer")
-    s.add_argument("--port", type=int, default=47817)
+    s.add_argument("--port", type=int, default=48731)
     s.set_defaults(func=_cmd_schedule)
 
     a = ap.parse_args(argv)

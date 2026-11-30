@@ -183,7 +183,7 @@ def _idle_watch(projects: _Projects, idle_s: float) -> None:
             embed.unload()
 
 
-def serve(project: str | None, http: bool = False, host: str = "127.0.0.1", port: int = 47817) -> None:
+def serve(project: str | None, http: bool = False, host: str = "127.0.0.1", port: int = 48731) -> None:
     # load the embedding model in the background so the first search does not pay ~1.7 s for it
     threading.Thread(target=lambda: embed.embed_query("warm up"), daemon=True).start()
     if not http:

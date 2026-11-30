@@ -61,7 +61,7 @@ def install(minutes: int = 30) -> str:
     return f"installed {unit}/session-rag.timer"
 
 
-def install_server(port: int = 47817) -> str:
+def install_server(port: int = 48731) -> str:
     """One MCP server for every Claude Code session on the machine (``session-rag serve --http``), kept alive.
     Register it in ~/.claude.json as {"type": "http", "url": "http://127.0.0.1:<port>/mcp"} instead of the stdio
     command, so a new session connects to it instead of starting a copy with its own model (~1 GB each)."""
