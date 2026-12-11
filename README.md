@@ -127,22 +127,27 @@ because the facts are paraphrased.
 6.5 min: parsing, redaction and FTS take 4.7 min, and embeddings take 1.8 min at about 7k chunks/s on CPU.
 Peak memory is 1.6 GB. An incremental run with nothing new takes 2.6 s.
 
-**Usage in practice.** Three weeks of daily use by one developer across 16 projects (November 2026,
-`session-rag stats`):
+**Usage in practice.** Six weeks of daily use by one developer across 17 projects (November to
+mid-December 2026, `session-rag stats`):
 
-| | |
-|---|---|
-| index | 973k chunks, 2.5 GB |
-| tool calls | 398 over 20 active days, about 20 per day |
-| `search_history` | 342 calls, p50 0.7 s, p95 6 s (cold model load), ~1.9k tokens per answer |
-| `get_context` | 39 calls, p50 8 ms |
-| `knowledge` | 17 calls, p50 0.16 s |
-| sessions that used it | almost every long session where the server was connected |
+| | November (3 weeks) | December (6 weeks) |
+|---|---|---|
+| index | 973k chunks, 2.5 GB | 1.28M chunks, 3.3 GB |
+| tool calls | 398 over 20 active days | 720 over 39 active days, about 18 per day |
+| `search_history` | 342 calls, p50 0.7 s | 621 calls, p50 2.0 s, p95 20 s |
+| `get_context` | 39 calls, p50 8 ms | 61 calls, p50 15 ms |
+| `knowledge` | 17 calls | 38 calls, p50 0.8 s |
+| answer size | ~1.9k tokens | ~1.6–1.9k tokens |
 
-The honest part: agents still grep raw transcripts alongside it (tens of greps per project over the
-period), mostly when a session started before the server was reachable or after context compaction.
-The knowledge graph was called rarely for what it costs in Haiku calls, so keep it off unless you ask
-many "what do we know about X" questions.
+Agents adopted it on their own. Of the recent sessions with the server connected, almost all called it,
+and long working sessions lean on it hard: up to 70 searches in one session on the largest project
+(610k chunks). The knowledge graph went from rare to regular use there, 19 calls in two sessions.
+
+The honest part: agents still grep raw transcripts about as often as they search, mostly right after
+context compaction, when they look for an exact command or path they just saw. And search got slower
+as the index grew past a million chunks: the p95 of 20 s is a cold model load after the idle unload
+plus the larger index, so on a big history keep `SESSION_RAG_IDLE_UNLOAD` at 0 if memory allows.
+The knowledge graph pays off on one large project with many recurring entities; elsewhere keep it off.
 
 ## Install
 
