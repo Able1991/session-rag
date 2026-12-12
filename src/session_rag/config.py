@@ -27,6 +27,7 @@ DATA_DIR = Path(os.environ.get("SESSION_RAG_HOME", Path.home() / ".local/share/s
 CONFIG_FILE = Path(os.environ.get("SESSION_RAG_CONFIG", Path.home() / ".config/session-rag/config.toml")).expanduser()
 CLAUDE_DIR = Path(os.environ.get("CLAUDE_CONFIG_DIR", Path.home() / ".claude")).expanduser()
 TRANSCRIPTS_DIR = CLAUDE_DIR / "projects"
+CODEX_DIR = DATA_DIR / "codex"  # Codex sessions converted on every index run
 
 DEFAULT_DOCS = ["CLAUDE.md", "AGENTS.md", ".claude/CLAUDE.md"]
 EXCLUDE_PARTS = {"node_modules", ".git", ".venv", "venv", "vendor", "dist", "build", "__pycache__"}
@@ -73,6 +74,10 @@ def _load_user_config() -> dict:
     return {}
 
 
+def codex_enabled() -> bool:
+    return bool(_load_user_config().get("codex", True)) and os.environ.get("SESSION_RAG_CODEX") != "0"
+
+
 def _cwd_of(slug_dir: Path) -> Path | None:
     """Read the working directory recorded in the first transcript lines."""
     cache = DATA_DIR / "cwd-cache.json"
@@ -92,9 +97,10 @@ def _cwd_of(slug_dir: Path) -> Path | None:
                     break
         if cwd:
             break
-    known[slug_dir.name] = cwd
-    DATA_DIR.mkdir(parents=True, exist_ok=True)
-    cache.write_text(json.dumps(known))
+    if cwd:  # an empty folder may get transcripts later: look again next time
+        known[slug_dir.name] = cwd
+        DATA_DIR.mkdir(parents=True, exist_ok=True)
+        cache.write_text(json.dumps(known))
     return Path(cwd) if cwd else None
 
 
@@ -111,9 +117,9 @@ def projects() -> dict[str, Project]:
         result[name] = Project(
             name=name, paths=paths, docs=list(c.get("docs", [])), knowledge=bool(c.get("knowledge", False))
         )
-    if not TRANSCRIPTS_DIR.is_dir():
-        return result
-    for slug_dir in sorted(p for p in TRANSCRIPTS_DIR.iterdir() if p.is_dir()):
+    roots = [r for r in (TRANSCRIPTS_DIR, CODEX_DIR) if r.is_dir()]
+    slug_dirs = [p for root in roots for p in sorted(root.iterdir()) if p.is_dir()]
+    for slug_dir in slug_dirs:
         cwd = _cwd_of(slug_dir)
         cwd = cwd.resolve() if cwd else None
         owner = None

@@ -8,7 +8,7 @@
 ![Local](https://img.shields.io/badge/runs-100%25%20local-success)
 [![M8ven Verified](https://m8ven.ai/badge/mcp/able1991-session-rag-2sd7fs?variant=verified)](https://m8ven.ai/mcp/able1991-session-rag-2sd7fs?s=readme)
 
-**Private, local search over your past Claude Code sessions.** Claude Code keeps every conversation as
+**Private, local search over your past Claude Code (and Codex) sessions.** Claude Code keeps every conversation as
 JSONL under `~/.claude/projects`, but a new session can't see any of it. session-rag indexes that history
 and your project docs and gives Claude an MCP tool to search it. So "how did we fix the load balancer
 last month?" gets the actual command and conclusion, not a guess.
@@ -247,6 +247,28 @@ session-rag stats                                    # usage and adoption
 session-rag eval my-cases.toml                       # measure retrieval on your own questions
 ```
 
+## Codex sessions
+
+**OpenAI Codex.** Codex keeps its sessions as rollout files in `~/.codex/sessions`. Every index run
+converts new and grown rollouts into the transcript shape (`$SESSION_RAG_HOME/codex/`), and they join the
+project of their working directory, so one search covers both agents. Messages, shell commands and their
+output are indexed; encrypted reasoning and injected instructions are skipped. Nothing leaves the machine.
+On by default when `~/.codex` exists; `codex = false` in the config turns it off.
+
+Codex can call the same server. With the shared HTTP server running (`session-rag schedule install --serve`),
+add it to `~/.codex/config.toml`:
+
+```toml
+[mcp_servers.history]
+url = "http://127.0.0.1:48731/mcp"
+```
+
+and tell it when to search in `~/.codex/AGENTS.md` (the same rule as for Claude: search past work first,
+pass two or three alternative phrasings in `also`).
+
+Not covered yet: cloud sessions from claude.ai/code (no documented export), regular claude.ai chats
+and Cursor (agent chats in per-chat SQLite stores under `~/.cursor/chats`).
+
 ## Configuration
 
 Optional `~/.config/session-rag/config.toml` to name projects, merge folders and add docs:
@@ -256,6 +278,8 @@ Optional `~/.config/session-rag/config.toml` to name projects, merge folders and
 paths = ["~/code/shop"]                       # sessions started in or below these dirs
 docs  = ["docs/**/*.md", "*/CLAUDE.md"]       # globs relative to the first path
 ```
+
+Top-level switch: `codex = false` skips Codex sessions.
 
 | Environment variable | Default | |
 |---|---|---|

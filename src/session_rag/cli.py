@@ -21,6 +21,11 @@ def _cmd_index(a) -> None:
         subprocess.Popen(args, stdout=log, stderr=log, start_new_session=True)
         return
     log = (lambda *_: None) if a.quiet else print
+    if config.codex_enabled():
+        from . import codex
+
+        codex.sync(log=log)
+    config.projects.cache_clear()
     run(a.project or None, rebuild=a.rebuild, log=log)
     if not a.no_knowledge:
         from .knowledge import update

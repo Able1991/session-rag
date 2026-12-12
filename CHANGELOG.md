@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- OpenAI Codex sessions (`~/.codex/sessions`) are converted on every index run and join the project of
+  their working directory; `codex = false` turns it off. README shows how to give Codex the MCP server.
+- A transcript folder with no `cwd` yet is no longer cached as cwd-less, so it is mapped once lines arrive.
 - MCP tools declare all four annotation hints (read-only, non-destructive, idempotent, closed world).
 
 ## 0.1.0
